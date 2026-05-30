@@ -5,8 +5,9 @@ export type ApiErrorPayload = {
 
 export type ChatSummary = {
   id: string;
+  workspaceId: string;
   title: string;
-  status: "draft" | "running" | "ready";
+  status: string;
   updatedAt: string;
 };
 
@@ -39,8 +40,18 @@ export type WorkbookDisplay = {
 
 export type IngestQuestion = {
   id: string;
-  prompt: string;
+  file_version_id: string;
+  question_text: string;
+  kind: string;
+  options: string[];
   status: "open" | "answered";
+  answer_text: string | null;
+};
+
+export type IngestJobSummary = {
+  id: string;
+  file_version_id: string;
+  status: string;
 };
 
 export type ReportVersion = {
@@ -53,8 +64,10 @@ export type ReportVersion = {
   status: string;
 };
 
-export type SettingsPayload = {
-  modelKey: string;
-  testModel: string;
-  keepLocal: boolean;
+export type ReportRun = {
+  id: string;
+  workspace_id: string;
+  chat_id: string | null;
+  question: string;
+  status: string;
 };

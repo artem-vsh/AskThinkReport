@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "status": "scope_ready",
+  "question": "Test",
+  "scope": {
+    "answer_goal": "Run a test scope using the answered contractor transition workbook; no specific substantive analysis or report output was requested beyond the test prompt.",
+    "selected_sources": [
+      {
+        "kind": "file_version",
+        "id": "filever_b86b42f739df46768a929931676dd917",
+        "label": "BioTech_USA_Contractor_Transition_Master.xlsx",
+        "locator": "sheets: Overview, Employee Master, Departments, Current Contractors, New Contractor Options, Selection Summary"
+      }
+    ],
+    "workbook_constraints": [
+      "The user question is only \"Test\", so the downstream report objective is limited to validating scope selection rather than answering a defined business question.",
+      "Use Employee Master!A1:E901 as the authoritative employee-level source for this workbook.",
+      "All rows in Employee Master!A2:E901 are in scope; no exclusions were provided.",
+      "One row in Employee Master represents one person/headcount.",
+      "The three values in New Contractor Options!B5:B7 are proposed future contractor options.",
+      "Departments!A4:A15 and Selection Summary!A12:A23 use the same taxonomy; no mapping is required.",
+      "Workbook source and category/option labels are manual input.",
+      "Effective date was answered as \"Today\"; no absolute calendar date is provided in the input JSON."
+    ],
+    "exclusions": [
+      "BioTech_USA_Contractor_Transition_Master_1.xlsx / filever_eaca2da2e65e4aed8c7cadaf867937f4 was not selected because its ingest questions are unanswered, so assumptions about authoritative ranges, field definitions, period, and cost basis remain unresolved.",
+      "Cost Impact Summary from filever_eaca2da2e65e4aed8c7cadaf867937f4 was not selected because the chosen answered workbook does not contain that sheet and the user did not request cost-impact analysis."
+    ]
+  },
+  "source_refs": [
+    {
+      "kind": "chat",
+      "id": "chat_ff0609f087c14a17b0685d29cbdeb5a7"
+    },
+    {
+      "kind": "file_version",
+      "id": "filever_b86b42f739df46768a929931676dd917"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "status": "scope_ready",
+  "question": "What is the number of employees affected?",
+  "scope": {
+    "answer_goal": "Report the affected employee headcount for the contractor transition analysis, interpreting affected employees as the full in-scope Employee Master population.",
+    "selected_sources": [
+      {
+        "kind": "file_version",
+        "id": "filever_b86b42f739df46768a929931676dd917",
+        "label": "BioTech_USA_Contractor_Transition_Master.xlsx",
+        "locator": "Overview!B6 = COUNTA('Employee Master'!A2:A901); Employee Master!A2:E901; Selection Summary!B8"
+      }
+    ],
+    "workbook_constraints": [
+      "Employee Master is answered as authoritative for this workbook.",
+      "All rows in Employee Master!A2:E901 are answered as included in the analysis.",
+      "One row in Employee Master is answered as one person/headcount.",
+      "The effective date is answered as Today, without a specific calendar date in the provided evidence.",
+      "Column definitions for Employee Master A:E were not explicitly provided; user answered 'Please assume'. For this question, the count relies on column A row presence and the confirmed row=headcount unit."
+    ],
+    "exclusions": [
+      "BioTech_USA_Contractor_Transition_Master_1.xlsx / filever_eaca2da2e65e4aed8c7cadaf867937f4 is not selected because its ingest questions are unanswered and it appears to be an alternate workbook version with additional cost-impact fields not needed for the headcount question."
+    ]
+  },
+  "source_refs": [
+    {
+      "kind": "chat",
+      "id": "chat_ff0609f087c14a17b0685d29cbdeb5a7"
+    },
+    {
+      "kind": "file_version",
+      "id": "filever_b86b42f739df46768a929931676dd917"
+    }
+  ]
+}

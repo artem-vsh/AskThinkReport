@@ -25,6 +25,13 @@
   line-height: 1.2;
 }
 
+.left-rail__topline {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
 .left-rail__subtitle {
   color: #64748b;
   font-size: 13px;
@@ -50,6 +57,21 @@
   display: flex;
   gap: 10px;
   padding: 12px;
+  text-align: left;
+  width: 100%;
+}
+
+.rail-row--source {
+  justify-content: space-between;
+}
+
+.rail-row--button {
+  cursor: pointer;
+}
+
+.rail-row--button[aria-pressed="true"] {
+  background: #e0f2fe;
+  border-color: #38bdf8;
 }
 
 .rail-row__title {
@@ -64,6 +86,37 @@
   display: block;
   font-size: 12px;
   margin-top: 4px;
+}
+
+.source-scope-toggle {
+  align-items: flex-start;
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+
+.source-delete-button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: #64748b;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 28px;
+  justify-content: center;
+  margin-left: 8px;
+  width: 28px;
+}
+
+.source-delete-button:hover:not(:disabled) {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.source-delete-button:disabled {
+  cursor: wait;
+  opacity: 0.55;
 }
 
 .rail-section-heading {
@@ -97,8 +150,22 @@
   margin-top: 16px;
 }
 
+.visually-hidden-file-input {
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+}
+
 .scope-status {
   color: #334155;
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+
+.rail-error {
+  color: #b91c1c;
   font-size: 13px;
   margin: 0 0 12px;
 }

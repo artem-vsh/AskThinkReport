@@ -5,4 +5,4 @@ variant_id: report_preview.v1.default
 input_schema: ReportPreviewInput
 output_schema: ReportPreviewOutput
 eval_fixture_ids: []
-parser: json
+parser: contract_json

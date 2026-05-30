@@ -30,7 +30,7 @@ def test_model_gateway_uses_injected_response_client() -> None:
         {
             "model": "gpt-test",
             "instructions": "Return JSON.",
-            "input": "Question",
+            "input": "The following request payload is JSON. Return only valid JSON.\n\nQuestion",
             "text": {"format": {"type": "json_object"}},
         }
     ]
@@ -64,5 +64,23 @@ def test_openai_response_client_uses_configured_api_key(monkeypatch) -> None:
 
     assert result.output_text == '{"ok": true}'
     assert captured["api_key"] == "sk-configured"
+    assert "valid JSON" in captured["create_kwargs"]["input"]
     assert captured["create_kwargs"]["text"]["format"]["type"] == "json_object"
     assert "response_format" not in captured["create_kwargs"]
+
+
+def test_model_gateway_leaves_plain_text_input_unchanged_without_json_mode() -> None:
+    client = DeterministicClient()
+    gateway = ModelGateway(client=client)
+
+    gateway.generate(
+        ModelRequest(
+            model="gpt-test",
+            instructions="Answer normally.",
+            input="Question",
+            model_settings={},
+        )
+    )
+
+    assert client.calls[0]["input"] == "Question"
+    assert "text" not in client.calls[0]

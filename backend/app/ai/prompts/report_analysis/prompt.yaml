@@ -5,4 +5,4 @@ variant_id: report_analysis.v1.default
 input_schema: ReportAnalysisInput
 output_schema: ReportAnalysisOutput
 eval_fixture_ids: []
-parser: json
+parser: contract_json

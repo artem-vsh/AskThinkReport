@@ -5,4 +5,4 @@ variant_id: report_finalization.v1.default
 input_schema: ReportFinalizationInput
 output_schema: ReportFinalizationOutput
 eval_fixture_ids: []
-parser: json
+parser: contract_json

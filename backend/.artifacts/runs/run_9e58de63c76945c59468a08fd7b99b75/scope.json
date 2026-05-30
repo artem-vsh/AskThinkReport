@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "status": "scope_ready",
+  "question": "How much employees are affected?",
+  "scope": {
+    "answer_goal": "Quantify the affected employee headcount for the contractor transition using the authoritative Employee Master population and related selection summaries.",
+    "selected_sources": [
+      {
+        "kind": "file_version",
+        "id": "filever_b86b42f739df46768a929931676dd917",
+        "label": "BioTech_USA_Contractor_Transition_Master.xlsx",
+        "locator": "Overview!B6; Employee Master!A2:E901; Selection Summary!B5:E24; New Contractor Options!B5:B7"
+      }
+    ],
+    "workbook_constraints": [
+      "Employee Master is answered as authoritative for this workbook.",
+      "Employee Master rows A2:E901 are answered as fully in scope with no exclusions.",
+      "Each Employee Master row is answered as one person/headcount.",
+      "Effective date is answered as Today.",
+      "New Contractor Options!B5:B7 are answered as proposed future contractor options, not final selected contractors.",
+      "Department/category labels in Departments and Selection Summary are answered as the same taxonomy with no mapping needed.",
+      "Field definitions for Employee Master columns A:E were not provided beyond 'Please assume'; downstream analysis should rely on formula usage: Overview counts column A, departments use column B, current contractors use column D, and new contractor selections/options use column E.",
+      "The phrase 'employees affected' is not explicitly defined in the input; scope assumes it means the in-scope headcount represented by Employee Master and, where useful, the count allocated to proposed contractor options in Selection Summary."
+    ],
+    "exclusions": [
+      "BioTech_USA_Contractor_Transition_Master_1.xlsx / filever_eaca2da2e65e4aed8c7cadaf867937f4 not selected because its ingest questions are unanswered and the usable answered source is BioTech_USA_Contractor_Transition_Master.xlsx.",
+      "Cost Impact Summary from BioTech_USA_Contractor_Transition_Master_1.xlsx not selected because the user asked for affected employee count, not cost impact, and cost-field assumptions are unresolved in that file.",
+      "Current Contractors and Departments tabs are not primary selected ranges for the top-line affected employee count; they may support breakdowns only if downstream reporting expands beyond total affected headcount."
+    ]
+  },
+  "source_refs": [
+    {
+      "kind": "chat",
+      "id": "chat_ff0609f087c14a17b0685d29cbdeb5a7"
+    },
+    {
+      "kind": "file_version",
+      "id": "filever_b86b42f739df46768a929931676dd917"
+    }
+  ]
+}

@@ -120,6 +120,13 @@ button {
   margin: 0;
 }
 
+.workflow-header {
+  align-items: flex-start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
 .workspace-header p,
 .workflow-header p {
   color: #64748b;
@@ -358,6 +365,49 @@ button {
   margin: 0 0 14px;
 }
 
+.workflow-facts {
+  border-top: 1px solid #e2e8f0;
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding-top: 14px;
+}
+
+.workflow-facts div {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.workflow-facts dt {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.workflow-facts dd {
+  color: #182235;
+  font-size: 13px;
+  font-weight: 650;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.error-banner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #991b1b;
+  font-size: 13px;
+  margin-top: 14px;
+  padding: 10px 12px;
+}
+
+.empty-state {
+  color: #64748b;
+  font-size: 13px;
+}
+
 .question-list,
 .settings-form {
   display: grid;
@@ -370,6 +420,11 @@ button {
   gap: 7px;
 }
 
+.question-row label {
+  display: grid;
+  gap: 7px;
+}
+
 .question-row span,
 .settings-form label span {
   color: #334155;
@@ -378,11 +433,35 @@ button {
 }
 
 .question-row input,
+.question-row select,
+.question-row textarea,
 .settings-form input {
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   min-height: 38px;
   padding: 0 10px;
+}
+
+.question-row textarea {
+  padding: 9px 10px;
+  resize: vertical;
+}
+
+.question-row__actions {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+.question-row__actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.question-row__status {
+  color: #64748b !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
 }
 
 .checkbox-line {

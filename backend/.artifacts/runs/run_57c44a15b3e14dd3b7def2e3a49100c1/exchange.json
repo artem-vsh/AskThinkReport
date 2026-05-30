@@ -1,0 +1,8 @@
+{
+  "summary": "Drafted a sourced preview answering the likely total affected employee headcount as 900, based on the authoritative Employee Master in-scope row range and one-row-per-headcount answer, with formula lineage to Overview!B6.",
+  "open_data_needs": [
+    "Confirm whether 'affected employees' means total in-scope Employee Master population or only employees assigned to proposed future contractor options.",
+    "Provide or recalculate the cached workbook values for Selection Summary!A5:B8 if an option-level breakdown is required.",
+    "Provide the cached value of Overview!B6 if validation requires the workbook formula result rather than row-range/headcount derivation."
+  ]
+}

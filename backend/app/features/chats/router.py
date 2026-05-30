@@ -9,6 +9,12 @@ from app.features.chats.schemas import ChatCreate, ChatSummary
 router = APIRouter(prefix="/api/chats", tags=["chats"])
 
 
+@router.get("", response_model=list[ChatSummary])
+def list_chats(session: Session = Depends(get_request_db)) -> list[ChatSummary]:
+    repo = Repository(session)
+    return [ChatSummary.model_validate(chat, from_attributes=True) for chat in repo.list_chats()]
+
+
 @router.post("", response_model=ChatSummary)
 def create_chat(payload: ChatCreate, request: Request, session: Session = Depends(get_request_db)) -> ChatSummary:
     repo = Repository(session)

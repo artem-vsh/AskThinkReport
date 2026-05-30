@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "status": "questions_ready",
+  "file_version_id": "filever_f4c70faf40ad45b8acc80138934272a9",
+  "source_refs": [
+    {
+      "kind": "file_version",
+      "id": "filever_f4c70faf40ad45b8acc80138934272a9",
+      "label": "BioTech_USA_Contractor_Transition_Master_1.xlsx",
+      "locator": "files/file_13cdc544cbca4bd68bc34fc25b552103/versions/filever_f4c70faf40ad45b8acc80138934272a9/structure.json"
+    }
+  ],
+  "questions": [
+    {
+      "question_text": "What business question should this workbook answer, and what final outputs should be treated as the report deliverables?",
+      "kind": "free_text",
+      "status": "open",
+      "rationale": "The workbook has multiple summary tabs and calculation paths, but the intended decision/report scope is not stated in the extracted structure.",
+      "source_refs": [
+        {
+          "kind": "file_version",
+          "id": "filever_f4c70faf40ad45b8acc80138934272a9",
+          "locator": "sheets: Overview, Selection Summary, Cost Impact Summary"
+        }
+      ]
+    },
+    {
+      "question_text": "Should analysis treat Employee Master!A2:I901 as the complete authoritative employee population for all workbook calculations?",
+      "kind": "single_select",
+      "status": "open",
+      "rationale": "Most formulas are hardcoded to Employee Master rows 2:901; confirming this range prevents excluding or including the wrong population.",
+      "source_refs": [
+        {
+          "kind": "file_version",
+          "id": "filever_f4c70faf40ad45b8acc80138934272a9",
+          "locator": "Overview!B6 formula =COUNTA('Employee Master'!A2:A901); formulas across Departments, Current Contractors, New Contractor Options, Selection Summary, Cost Impact Summary referencing 'Employee Master'!$2:$901"
+        }
+      ],
+      "options": [
+        "Yes, Employee Master!A2:I901 is complete and authoritative",
+        "No, another sheet/range is authoritative",
+        "Partially; filters or exclusions must be applied"
+      ]
+    },
+    {
+      "question_text": "Please provide the column definitions and units for Employee Master!A:I, Current Contractors!A:E, and New Contractor Options!A:G.",
+      "kind": "free_text",
+      "status": "open",
+      "rationale": "The extracted structure shows formulas but not the header values or business meanings of the fields used in lookups, counts, and cost calculations.",
+      "source_refs": [
+        {
+          "kind": "file_version",
+          "id": "filever_f4c70faf40ad45b8acc80138934272a9",
+          "locator": "Employee Master!A:I; Current Contractors!A:E; New Contractor Options!A:G"
+        }
+      ]
+    },
+    {
+      "question_text": "What time period or effective date do the current contractor costs and new contractor option costs represent?",
+      "kind": "free_text",
+      "status": "open",
+      "rationale": "Cost Impact Summary sums current and new costs, but the extracted workbook structure contains no date or period evidence for interpreting those amounts.",
+      "source_refs": [
+        {
+          "kind": "file_version",
+          "id": "filever_f4c70faf40ad45b8acc80138934272a9",
+          "locator": "Cost Impact Summary!B4:B7 formulas; Employee Master!F:G formulas; Current Contractors!D:E; New Contractor Options!C:E"
+        }
+      ]
+    },
+    {
+      "question_text": "What currency and cost basis should be used for all cost fields: annual, monthly, hourly, one-time, or another basis?",
+      "kind": "free_text",
+      "status": "open",
+      "rationale": "The workbook calculates current cost, new cost, dollar impact, and percent impact, but the extracted formulas do not identify currency or cost periodicity.",
+      "source_refs": [
+        {
+          "kind": "file_version",
+          "id": "filever_f4c70faf40ad45b8acc80138934272a9",
+          "locator": "Employee Master!F:G; Cost Impact Summary!B4:B7, C12:F15, C19:F31; Current Contractors!D:E; New Contractor Options!C:E"
+        }
+      ]
+    },
+    {
+      "question_text": "Which non-formula cells are manually keyed assumptions, and what is the source/owner for each assumption?",
+      "kind": "free_text",
+      "status": "open",
+      "rationale": "Several formulas depend on non-formula lookup tables and option inputs; lineage is needed before treating calculated outputs as reliable.",
+      "source_refs": [
+        {
+          "kind": "file_version",
+          "id": "filever_f4c70faf40ad45b8acc80138934272a9",
+          "locator": "Current Contractors!A4:D23 feeding Employee Master!F and Current Contractors!E; New Contractor Options!B5:C7 feeding Employee Master!G and summaries"
+        }
+      ]
+    },
+    {
+      "question_text": "What does Employee Master column E represent: current selection, proposed new contractor, final approved transition choice, or another scenario/version?",
+      "kind": "single_select",
+      "status": "open",
+      "rationale": "Employee Master column E drives the new contractor lookup and selection summaries; its scenario status must be known before interpreting transition results.",
+      "source_refs": [
+        {
+          "kind": "file_version",
+          "id": "filever_f4c70faf40ad45b8acc80138934272a9",
+          "locator": "Employee Master!G2:G901 formulas =VLOOKUP(Erow,'New Contractor Options'!$B$5:$E$7,4,FALSE()); Selection Summary formulas COUNTIF/COUNTIFS on Employee Master!$E$2:$E$901"
+        }
+      ],
+      "options": [
+        "Current selection",
+        "Proposed new contractor",
+        "Final approved transition choice",
+        "Scenario/modeling assumption",
+        "Other"
+      ]
+    },
+    {
+      "question_text": "Are the contractor lists in Current Contractors!A4:A23 and New Contractor Options!B5:B7 the complete authoritative code lists that Employee Master columns D and E must match?",
+      "kind": "single_select",
+      "status": "open",
+      "rationale": "Employee-level costs use exact-match VLOOKUP formulas against these ranges; unmatched or missing codes would break or distort calculations.",
+      "source_refs": [
+        {
+          "kind": "file_version",
+          "id": "filever_f4c70faf40ad45b8acc80138934272a9",
+          "locator": "Employee Master!F2:F901 formulas VLOOKUP(Drow,'Current Contractors'!$A$4:$E$23,5,FALSE()); Employee Master!G2:G901 formulas VLOOKUP(Erow,'New Contractor Options'!$B$5:$E$7,4,FALSE())"
+        }
+      ],
+      "options": [
+        "Yes, these lists are complete and authoritative",
+        "No, additional valid contractors/options exist",
+        "Partially; some Employee Master values require mapping or cleanup"
+      ]
+    }
+  ]
+}

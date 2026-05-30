@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     app_name: str = "AskThinkReport"
     database_url: str = "sqlite:///./askthinkreport.dev.sqlite"
     artifact_root: str = ".artifacts"
-    openai_model: str = "gpt-4.1-mini"
+    openai_model: str = "gpt-5.5"
 
     model_config = SettingsConfigDict(env_prefix="ASKTHINKREPORT_")
 

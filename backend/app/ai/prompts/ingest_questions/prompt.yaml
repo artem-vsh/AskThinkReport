@@ -5,4 +5,4 @@ variant_id: ingest_questions.v1.default
 input_schema: IngestQuestionsInput
 output_schema: IngestQuestionsOutput
 eval_fixture_ids: []
-parser: json
+parser: contract_json

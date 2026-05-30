@@ -1,0 +1,8 @@
+{
+  "summary": "Drafted a sourced preview answering that 900 employees are affected, based on the fully in-scope Employee Master population and one-row-per-headcount assumption.",
+  "open_data_needs": [
+    "Confirm if 'employees affected' should mean a narrower population than all rows in Employee Master!A2:E901.",
+    "Provide calculated values or raw cell values for Selection Summary!B5:E24 to show proposed contractor option and department-level breakdowns.",
+    "Provide raw Employee Master values for columns B and E if calculated Selection Summary values are unavailable."
+  ]
+}

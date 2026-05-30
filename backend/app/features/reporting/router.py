@@ -39,6 +39,18 @@ def start_run(
         raise HTTPException(status_code=500, detail=str(error)) from error
 
 
+@router.get("/runs", response_model=list[ReportRunSummary])
+def list_runs(
+    chat_id: str,
+    request: Request,
+    session: Session = Depends(get_request_db),
+) -> list[ReportRunSummary]:
+    try:
+        return get_service(request, session).runs(chat_id=chat_id)
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+
 @router.get("/runs/{run_id}/versions", response_model=list[ReportVersionSummary])
 def list_versions(
     run_id: str,

@@ -15,3 +15,7 @@ class IngestQuestionSummary(BaseModel):
     options: list[str] = []
     status: str
     answer_text: str | None = None
+
+
+class IngestQuestionAnswerRequest(BaseModel):
+    answer: str

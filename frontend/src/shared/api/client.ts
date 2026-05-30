@@ -26,6 +26,10 @@ export async function apiPostForm<TResponse>(path: string, body: FormData, init?
   });
 }
 
+export async function apiDelete<TResponse = void>(path: string, init?: RequestInit): Promise<TResponse> {
+  return apiRequest<TResponse>(path, { ...init, method: "DELETE" });
+}
+
 export async function apiPut<TResponse, TBody = unknown>(
   path: string,
   body?: TBody,

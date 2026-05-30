@@ -10,7 +10,7 @@ def test_scope_finder_prompt_is_top_down_json_prompt() -> None:
     assert definition.input_schema == "ScopeFinderInput"
     assert definition.output_schema == "ScopeFinderOutput"
     assert definition.eval_fixture_ids == []
-    assert definition.parser == "json"
+    assert definition.parser == "contract_json"
 
 
 def test_prompt_registry_reads_normal_yaml_lists(tmp_path) -> None:

@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel
 
 
@@ -10,3 +12,4 @@ class ChatSummary(BaseModel):
     workspace_id: str
     title: str
     status: str
+    updated_at: datetime

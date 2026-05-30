@@ -1,8 +1,8 @@
-import { apiPost, apiPut } from "../../shared/api/client";
+import { apiGet, apiPost, apiPut } from "../../shared/api/client";
 
 export type SettingsSummary = {
   openai_api_key_configured: boolean;
-  default_model?: string | null;
+  openai_model: string;
 };
 
 export type TestModelResponse = {
@@ -11,13 +11,24 @@ export type TestModelResponse = {
 };
 
 export type SaveSettingsRequest = {
-  apiKey: string;
+  apiKey?: string;
+  openaiModel: string;
 };
 
-export function saveSettings({ apiKey }: SaveSettingsRequest) {
-  return apiPut<SettingsSummary, { api_key: string }>("/api/settings/api-key", { api_key: apiKey });
+export function getSettings() {
+  return apiGet<SettingsSummary>("/api/settings");
 }
 
-export function testModelConnection() {
-  return apiPost<TestModelResponse>("/api/settings/test-model");
+export function saveSettings({ apiKey, openaiModel }: SaveSettingsRequest) {
+  return apiPut<SettingsSummary, { api_key?: string; openai_model: string }>("/api/settings", {
+    api_key: apiKey,
+    openai_model: openaiModel
+  });
+}
+
+export function testModelConnection({ apiKey, openaiModel }: SaveSettingsRequest) {
+  return apiPost<TestModelResponse, { api_key?: string; openai_model: string }>("/api/settings/test-model", {
+    api_key: apiKey,
+    openai_model: openaiModel
+  });
 }

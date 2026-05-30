@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "status": "scope_ready",
+  "question": "What is the number of employees affected?",
+  "scope": {
+    "answer_goal": "Determine the affected employee headcount for the contractor transition analysis using the authoritative Employee Master population and workbook summary count formulas.",
+    "selected_sources": [
+      {
+        "kind": "file_version",
+        "id": "filever_b86b42f739df46768a929931676dd917",
+        "label": "BioTech_USA_Contractor_Transition_Master.xlsx",
+        "locator": "Overview!B6 formula =COUNTA('Employee Master'!A2:A901); Employee Master!A2:E901; Selection Summary!B8 formula =SUM(B5:B7)"
+      }
+    ],
+    "workbook_constraints": [
+      "Use BioTech_USA_Contractor_Transition_Master.xlsx file version filever_b86b42f739df46768a929931676dd917 because its ingest answers confirm Employee Master is authoritative for counts.",
+      "Employee Master!A2:E901 is in scope; user answered that all rows are included.",
+      "Each row in Employee Master represents one person/headcount.",
+      "Snapshot/effective date was answered as Today, but no explicit workbook date field is available.",
+      "If 'affected employees' means total population in scope, use Overview!B6 counting Employee Master!A2:A901.",
+      "If 'affected employees' means employees assigned to proposed future contractor options, use Selection Summary!B8, which sums counts by New Contractor Options!B5:B7 against Employee Master column E.",
+      "Employee Master column definitions were not fully provided; user answered 'Please assume', so downstream should avoid unsupported interpretation beyond formula lineage and answered constraints."
+    ],
+    "exclusions": [
+      "BioTech_USA_Contractor_Transition_Master_1.xlsx file version filever_eaca2da2e65e4aed8c7cadaf867937f4 is not selected because its ingest questions are unanswered and authority/population assumptions are unresolved.",
+      "Cost Impact Summary and cost-related ranges are excluded because the user asked for employee count, not cost impact.",
+      "Departments and Current Contractors summary tabs are excluded unless a departmental or current-contractor breakdown is requested."
+    ]
+  },
+  "source_refs": [
+    {
+      "kind": "chat",
+      "id": "chat_ff0609f087c14a17b0685d29cbdeb5a7"
+    },
+    {
+      "kind": "file_version",
+      "id": "filever_b86b42f739df46768a929931676dd917"
+    }
+  ]
+}

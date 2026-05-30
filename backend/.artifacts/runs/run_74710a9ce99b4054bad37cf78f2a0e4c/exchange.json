@@ -1,0 +1,6 @@
+{
+  "summary": "Drafted a sourced preview answering that 900 employees are affected, based on the confirmed in-scope Employee Master rows 2:901 and one-row-equals-one-headcount assumption.",
+  "open_data_needs": [
+    "Specific calendar date for the effective date currently answered only as \u201cToday,\u201d if the final report must show a dated snapshot."
+  ]
+}

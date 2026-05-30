@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.ai.gateway import ModelGateway
 from app.core.config import get_settings
 from app.db.models import Base
+from app.db.schema import ensure_sqlite_reporting_columns
 from app.db.session import SessionLocal
 from app.features.chats.router import router as chats_router
 from app.features.files.router import router as files_router
@@ -30,7 +31,9 @@ def create_app(
     app = FastAPI(title=settings.app_name)
     factory = session_factory or SessionLocal
     schema_session = db_session or factory()
-    Base.metadata.create_all(bind=schema_session.get_bind())
+    engine = schema_session.get_bind()
+    Base.metadata.create_all(bind=engine)
+    ensure_sqlite_reporting_columns(engine)
     if db_session is None:
         schema_session.close()
     app.state.settings = settings

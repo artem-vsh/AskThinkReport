@@ -8,3 +8,4 @@ backend/askthinkreport.dev.sqlite
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/
+AGENTS.md

@@ -13,5 +13,6 @@ class FileVersionSummary(BaseModel):
 class FileSummary(BaseModel):
     id: str
     display_name: str
+    status: str = "uploaded"
     latest_version: FileVersionSummary
     structure: dict[str, Any]

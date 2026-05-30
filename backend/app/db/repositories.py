@@ -45,6 +45,17 @@ class Repository:
         self.session.refresh(version)
         return version
 
+    def list_files_with_latest_versions(self) -> list[tuple[File, FileVersion | None]]:
+        files = list(self.session.scalars(select(File).order_by(File.created_at.desc(), File.id.desc())))
+        return [(file, self.latest_file_version(file_id=file.id)) for file in files]
+
+    def latest_file_version(self, *, file_id: str) -> FileVersion | None:
+        return self.session.scalar(
+            select(FileVersion)
+            .where(FileVersion.file_id == file_id)
+            .order_by(FileVersion.created_at.desc(), FileVersion.id.desc())
+        )
+
     def get_file_version(self, file_version_id: str) -> FileVersion | None:
         return self.session.get(FileVersion, file_version_id)
 
@@ -69,6 +80,13 @@ class Repository:
         self.session.commit()
         self.session.refresh(job)
         return job
+
+    def latest_ingest_job(self, *, file_version_id: str) -> IngestJob | None:
+        return self.session.scalar(
+            select(IngestJob)
+            .where(IngestJob.file_version_id == file_version_id)
+            .order_by(IngestJob.created_at.desc(), IngestJob.id.desc())
+        )
 
     def create_ingest_questions(
         self,
@@ -101,12 +119,18 @@ class Repository:
             )
         )
 
+    def get_ingest_question(self, question_id: str) -> IngestQuestion | None:
+        return self.session.get(IngestQuestion, question_id)
+
     def create_chat(self, *, workspace_id: str, title: str) -> Chat:
         chat = Chat(workspace_id=workspace_id, title=title)
         self.session.add(chat)
         self.session.commit()
         self.session.refresh(chat)
         return chat
+
+    def list_chats(self) -> list[Chat]:
+        return list(self.session.scalars(select(Chat).order_by(Chat.updated_at.desc(), Chat.id.desc())))
 
     def get_chat(self, chat_id: str) -> Chat | None:
         return self.session.get(Chat, chat_id)
@@ -139,6 +163,15 @@ class Repository:
         self.session.commit()
         self.session.refresh(run)
         return run
+
+    def list_report_runs(self, *, chat_id: str) -> list[ReportRun]:
+        return list(
+            self.session.scalars(
+                select(ReportRun)
+                .where(ReportRun.chat_id == chat_id)
+                .order_by(ReportRun.created_at.desc(), ReportRun.id.desc())
+            )
+        )
 
     def create_report_version(
         self,

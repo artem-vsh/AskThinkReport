@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from app.db.session import get_request_db
-from app.features.ingest.schemas import IngestJobSummary, IngestQuestionSummary
+from app.features.ingest.schemas import IngestJobSummary, IngestQuestionAnswerRequest, IngestQuestionSummary
 from app.features.ingest.service import IngestService
 
 
@@ -47,3 +47,30 @@ def read_questions(
     session: Session = Depends(get_request_db),
 ) -> list[IngestQuestionSummary]:
     return get_service(request, session).questions(file_version_id=file_version_id)
+
+
+@router.get("/{file_version_id}/status", response_model=IngestJobSummary)
+def read_status(
+    file_version_id: str,
+    request: Request,
+    session: Session = Depends(get_request_db),
+) -> IngestJobSummary:
+    try:
+        return get_service(request, session).status(file_version_id=file_version_id)
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+
+@router.post("/questions/{question_id}", response_model=IngestQuestionSummary)
+def answer_question(
+    question_id: str,
+    payload: IngestQuestionAnswerRequest,
+    request: Request,
+    session: Session = Depends(get_request_db),
+) -> IngestQuestionSummary:
+    try:
+        return get_service(request, session).answer_question(question_id=question_id, answer=payload.answer)
+    except ValueError as error:
+        message = str(error)
+        status_code = 400 if "empty" in message.lower() else 404
+        raise HTTPException(status_code=status_code, detail=message) from error

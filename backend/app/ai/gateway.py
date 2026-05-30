@@ -23,12 +23,13 @@ class ModelGateway:
         self.client = client or OpenAIResponseClient(api_key=api_key)
 
     def generate(self, request: ModelRequest) -> ModelResult:
+        model_settings = self._normalize_model_settings(request.model_settings)
         kwargs: dict[str, Any] = {
             "model": request.model,
             "instructions": request.instructions,
-            "input": request.input,
+            "input": self._input_with_json_mode_guard(request.input, model_settings),
         }
-        kwargs.update(self._normalize_model_settings(request.model_settings))
+        kwargs.update(model_settings)
         response = self.client.responses_create(**kwargs)
         return ModelResult(output_text=self._extract_output_text(response), raw=self._to_raw(response))
 
@@ -38,6 +39,14 @@ class ModelGateway:
         if response_format == "json":
             normalized["text"] = {"format": {"type": "json_object"}}
         return normalized
+
+    def _input_with_json_mode_guard(self, input_text: str, settings: dict[str, Any]) -> str:
+        text_format = settings.get("text", {}).get("format", {}) if isinstance(settings.get("text"), dict) else {}
+        if text_format.get("type") != "json_object":
+            return input_text
+        if "json" in input_text.lower():
+            return input_text
+        return f"The following request payload is JSON. Return only valid JSON.\n\n{input_text}"
 
     def _extract_output_text(self, response: Any) -> str:
         if isinstance(response, dict):

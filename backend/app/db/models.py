@@ -59,6 +59,16 @@ class IngestQuestion(TimestampMixin, Base):
     answer_text: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
+class IngestJob(TimestampMixin, Base):
+    __tablename__ = "ingest_jobs"
+
+    id: Mapped[str] = mapped_column(primary_key=True, default=lambda: prefix_uuid("ingestjob"))
+    file_version_id: Mapped[str] = mapped_column(ForeignKey("file_versions.id"), nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, default="pending")
+    questions_artifact_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
 class Chat(TimestampMixin, Base):
     __tablename__ = "chats"
 

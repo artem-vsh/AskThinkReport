@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import File, FileVersion, RunEvent, Workspace
+from app.db.models import Chat, File, FileVersion, IngestJob, IngestQuestion, ReportRun, ReportVersion, RunEvent, Workspace
 
 
 class Repository:
@@ -44,6 +44,128 @@ class Repository:
         self.session.commit()
         self.session.refresh(version)
         return version
+
+    def get_file_version(self, file_version_id: str) -> FileVersion | None:
+        return self.session.get(FileVersion, file_version_id)
+
+    def create_ingest_job(self, *, file_version_id: str, status: str = "pending") -> IngestJob:
+        job = IngestJob(file_version_id=file_version_id, status=status)
+        self.session.add(job)
+        self.session.commit()
+        self.session.refresh(job)
+        return job
+
+    def update_ingest_job(
+        self,
+        job: IngestJob,
+        *,
+        status: str,
+        questions_artifact_path: str | None = None,
+        error_text: str | None = None,
+    ) -> IngestJob:
+        job.status = status
+        job.questions_artifact_path = questions_artifact_path
+        job.error_text = error_text
+        self.session.commit()
+        self.session.refresh(job)
+        return job
+
+    def create_ingest_questions(
+        self,
+        *,
+        file_version_id: str,
+        questions: list[dict[str, str]],
+    ) -> list[IngestQuestion]:
+        rows = [
+            IngestQuestion(
+                file_version_id=file_version_id,
+                question_text=question["question_text"],
+                status=question.get("status", "open"),
+            )
+            for question in questions
+        ]
+        self.session.add_all(rows)
+        self.session.commit()
+        for row in rows:
+            self.session.refresh(row)
+        return rows
+
+    def list_ingest_questions(self, *, file_version_id: str) -> list[IngestQuestion]:
+        return list(
+            self.session.scalars(
+                select(IngestQuestion)
+                .where(IngestQuestion.file_version_id == file_version_id)
+                .order_by(IngestQuestion.created_at, IngestQuestion.id)
+            )
+        )
+
+    def create_chat(self, *, workspace_id: str, title: str) -> Chat:
+        chat = Chat(workspace_id=workspace_id, title=title)
+        self.session.add(chat)
+        self.session.commit()
+        self.session.refresh(chat)
+        return chat
+
+    def get_chat(self, chat_id: str) -> Chat | None:
+        return self.session.get(Chat, chat_id)
+
+    def create_report_run(
+        self,
+        *,
+        workspace_id: str,
+        chat_id: str,
+        status: str,
+        scope_json: str | None = None,
+    ) -> ReportRun:
+        run = ReportRun(
+            workspace_id=workspace_id,
+            chat_id=chat_id,
+            status=status,
+            scope_json=scope_json,
+        )
+        self.session.add(run)
+        self.session.commit()
+        self.session.refresh(run)
+        return run
+
+    def update_report_run(self, run: ReportRun, *, status: str, scope_json: str | None = None) -> ReportRun:
+        run.status = status
+        if scope_json is not None:
+            run.scope_json = scope_json
+        self.session.commit()
+        self.session.refresh(run)
+        return run
+
+    def create_report_version(
+        self,
+        *,
+        run_id: str,
+        version: int,
+        status: str,
+        content_markdown: str,
+    ) -> ReportVersion:
+        report_version = ReportVersion(
+            run_id=run_id,
+            version=version,
+            status=status,
+            content_markdown=content_markdown,
+        )
+        self.session.add(report_version)
+        self.session.commit()
+        self.session.refresh(report_version)
+        return report_version
+
+    def list_report_versions(self, *, run_id: str) -> list[ReportVersion]:
+        return list(
+            self.session.scalars(
+                select(ReportVersion)
+                .where(ReportVersion.run_id == run_id)
+                .order_by(ReportVersion.version)
+            )
+        )
+
+    def get_report_version(self, version_id: str) -> ReportVersion | None:
+        return self.session.get(ReportVersion, version_id)
 
     def create_run_lifecycle_events(
         self,

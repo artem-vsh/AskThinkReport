@@ -56,3 +56,6 @@ def create_app(
     app.include_router(chats_router)
     app.include_router(reporting_router)
     return app
+
+
+app = create_app()

@@ -26,6 +26,18 @@ This plan creates the runnable scaffold and first functional loops:
 
 Real Excel accuracy will be hardened after the user provides sample workbooks. The scaffold must still call the real SDK when configured; tests use injected deterministic clients so they do not spend tokens or depend on network.
 
+## Non-Cheating Acceptance Gates
+
+These gates are mandatory for the scaffold. Passing tests or rendering static screens is not enough.
+
+- Runtime model paths must go through `ModelGateway` and the OpenAI SDK adapter. Tests may inject deterministic clients, but there must be a no-token seam test proving the SDK adapter receives configured credentials and request payloads.
+- Settings must include a model connection test endpoint and frontend action. Tests mock the model call; the product path still uses `ModelGateway`.
+- Reporting runs must persist lifecycle state for scope, preview, analysis, finalization, and reflection. A scaffold may leave later stages pending, but it may not silently skip them or mark the run complete after preview only.
+- Prompt modules must include metadata, not only Markdown: key, version, response format, variant id, schema names, parser name, and eval fixture ids. This keeps A/B tests and evals possible.
+- The schema must include minimum future-ready records for run events, model invocations, prompt versions, report visuals, workbook dependencies, dependency issues, and artifact source references.
+- Report visuals and report artifacts must include source references and status/version metadata; a rendered Markdown image without lineage is not sufficient.
+- Frontend features must use typed API modules. Raw `fetch` belongs only in `frontend/src/shared/api/client.ts`.
+
 ## File Structure
 
 Create this structure.

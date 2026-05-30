@@ -54,12 +54,14 @@
 
 .rail-row__title {
   color: #182235;
+  display: block;
   font-size: 14px;
   font-weight: 650;
 }
 
 .rail-row__meta {
   color: #64748b;
+  display: block;
   font-size: 12px;
   margin-top: 4px;
 }

@@ -1,0 +1,8 @@
+key: report_analysis
+version: v1
+response_format: json
+variant_id: report_analysis.v1.default
+input_schema: ReportAnalysisInput
+output_schema: ReportAnalysisOutput
+eval_fixture_ids: []
+parser: json

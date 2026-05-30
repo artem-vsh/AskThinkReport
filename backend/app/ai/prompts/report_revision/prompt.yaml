@@ -1,0 +1,8 @@
+key: report_revision
+version: v1
+response_format: json
+variant_id: report_revision.v1.default
+input_schema: ReportRevisionInput
+output_schema: ReportRevisionOutput
+eval_fixture_ids: []
+parser: json

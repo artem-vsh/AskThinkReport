@@ -1,0 +1,8 @@
+key: dependency_detection
+version: v1
+response_format: json
+variant_id: dependency_detection.v1.default
+input_schema: DependencyDetectionInput
+output_schema: DependencyDetectionOutput
+eval_fixture_ids: []
+parser: json

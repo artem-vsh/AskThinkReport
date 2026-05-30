@@ -1,0 +1,8 @@
+key: version_comparison
+version: v1
+response_format: json
+variant_id: version_comparison.v1.default
+input_schema: VersionComparisonInput
+output_schema: VersionComparisonOutput
+eval_fixture_ids: []
+parser: json

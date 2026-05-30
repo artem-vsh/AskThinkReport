@@ -1,0 +1,8 @@
+key: report_reflection
+version: v1
+response_format: json
+variant_id: report_reflection.v1.default
+input_schema: ReportReflectionInput
+output_schema: ReportReflectionOutput
+eval_fixture_ids: []
+parser: json

@@ -1,0 +1,8 @@
+key: report_preview
+version: v1
+response_format: json
+variant_id: report_preview.v1.default
+input_schema: ReportPreviewInput
+output_schema: ReportPreviewOutput
+eval_fixture_ids: []
+parser: json

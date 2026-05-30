@@ -1,0 +1,8 @@
+key: scope_finder
+version: v1
+response_format: json
+variant_id: scope_finder.v1.default
+input_schema: ScopeFinderInput
+output_schema: ScopeFinderOutput
+eval_fixture_ids: []
+parser: json

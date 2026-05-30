@@ -1,0 +1,8 @@
+key: ingest_questions
+version: v1
+response_format: json
+variant_id: ingest_questions.v1.default
+input_schema: IngestQuestionsInput
+output_schema: IngestQuestionsOutput
+eval_fixture_ids: []
+parser: json

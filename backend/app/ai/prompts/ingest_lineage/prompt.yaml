@@ -1,0 +1,8 @@
+key: ingest_lineage
+version: v1
+response_format: json
+variant_id: ingest_lineage.v1.default
+input_schema: IngestLineageInput
+output_schema: IngestLineageOutput
+eval_fixture_ids: []
+parser: json

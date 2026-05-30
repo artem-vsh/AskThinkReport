@@ -1,5 +1,7 @@
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy.orm import Session
 
+from app.db.session import get_request_db
 from app.features.reporting.schemas import MarkdownResponse, ReportRunCreate, ReportRunSummary, ReportVersionSummary
 from app.features.reporting.service import ReportingService
 
@@ -7,31 +9,52 @@ from app.features.reporting.service import ReportingService
 router = APIRouter(prefix="/api/reports", tags=["reports"])
 
 
-def get_service(request: Request) -> ReportingService:
+def get_api_key(request: Request) -> str | None:
+    try:
+        return request.app.state.settings_service.secret_store.get_openai_api_key()
+    except Exception:
+        return None
+
+
+def get_service(request: Request, session: Session) -> ReportingService:
     return ReportingService(
-        session=request.app.state.db_session,
+        session=session,
         artifact_store=request.app.state.artifact_store,
-        gateway=request.app.state.gateway_factory(None),
+        gateway=request.app.state.gateway_factory(get_api_key(request)),
         settings=request.app.state.settings,
     )
 
 
 @router.post("/runs", response_model=ReportRunSummary)
-def start_run(payload: ReportRunCreate, request: Request) -> ReportRunSummary:
+def start_run(
+    payload: ReportRunCreate,
+    request: Request,
+    session: Session = Depends(get_request_db),
+) -> ReportRunSummary:
     try:
-        return get_service(request).start_run(chat_id=payload.chat_id, question=payload.question)
+        return get_service(request, session).start_run(chat_id=payload.chat_id, question=payload.question)
     except ValueError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
+    except RuntimeError as error:
+        raise HTTPException(status_code=500, detail=str(error)) from error
 
 
 @router.get("/runs/{run_id}/versions", response_model=list[ReportVersionSummary])
-def list_versions(run_id: str, request: Request) -> list[ReportVersionSummary]:
-    return get_service(request).versions(run_id=run_id)
+def list_versions(
+    run_id: str,
+    request: Request,
+    session: Session = Depends(get_request_db),
+) -> list[ReportVersionSummary]:
+    return get_service(request, session).versions(run_id=run_id)
 
 
 @router.get("/versions/{version_id}/markdown", response_model=MarkdownResponse)
-def read_markdown(version_id: str, request: Request) -> MarkdownResponse:
+def read_markdown(
+    version_id: str,
+    request: Request,
+    session: Session = Depends(get_request_db),
+) -> MarkdownResponse:
     try:
-        return MarkdownResponse(markdown=get_service(request).markdown(version_id=version_id))
+        return MarkdownResponse(markdown=get_service(request, session).markdown(version_id=version_id))
     except ValueError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error

@@ -37,12 +37,19 @@ class FilesService:
                 checksum=hasher.hexdigest(),
             )
             paths = self.artifact_store.file_version_paths(file.id, version.id)
-            shutil.copyfile(temporary_path, paths.original)
-            paths.structure.write_text(json.dumps(structure, indent=2), encoding="utf-8")
-            relative_original = paths.original.relative_to(self.artifact_store.root).as_posix()
-            version.original_path = relative_original
-            self.session.commit()
-            self.session.refresh(version)
+            try:
+                shutil.copyfile(temporary_path, paths.original)
+                paths.structure.write_text(json.dumps(structure, indent=2), encoding="utf-8")
+                relative_original = paths.original.relative_to(self.artifact_store.root).as_posix()
+                version.original_path = relative_original
+                self.session.commit()
+                self.session.refresh(version)
+            except Exception:
+                self.session.rollback()
+                file.status = "failed"
+                version.status = "failed"
+                self.session.commit()
+                raise
             return FileSummary(
                 id=file.id,
                 display_name=file.display_name,

@@ -80,6 +80,8 @@ class Repository:
             IngestQuestion(
                 file_version_id=file_version_id,
                 question_text=question["question_text"],
+                kind=question.get("kind", "free_text"),
+                options_json=question.get("options_json"),
                 status=question.get("status", "open"),
             )
             for question in questions
@@ -114,12 +116,14 @@ class Repository:
         *,
         workspace_id: str,
         chat_id: str,
+        question: str,
         status: str,
         scope_json: str | None = None,
     ) -> ReportRun:
         run = ReportRun(
             workspace_id=workspace_id,
             chat_id=chat_id,
+            question=question,
             status=status,
             scope_json=scope_json,
         )
@@ -141,12 +145,18 @@ class Repository:
         *,
         run_id: str,
         version: int,
+        kind: str,
+        path: str,
+        source_refs_json: str | None = None,
         status: str,
         content_markdown: str,
     ) -> ReportVersion:
         report_version = ReportVersion(
             run_id=run_id,
             version=version,
+            kind=kind,
+            path=path,
+            source_refs_json=source_refs_json,
             status=status,
             content_markdown=content_markdown,
         )
@@ -166,6 +176,25 @@ class Repository:
 
     def get_report_version(self, version_id: str) -> ReportVersion | None:
         return self.session.get(ReportVersion, version_id)
+
+    def create_run_event(
+        self,
+        *,
+        run_id: str,
+        event_type: str,
+        status: str,
+        payload_json: str | None = None,
+    ) -> RunEvent:
+        event = RunEvent(
+            run_id=run_id,
+            event_type=event_type,
+            status=status,
+            payload_json=payload_json,
+        )
+        self.session.add(event)
+        self.session.commit()
+        self.session.refresh(event)
+        return event
 
     def create_run_lifecycle_events(
         self,

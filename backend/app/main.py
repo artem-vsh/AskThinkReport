@@ -23,14 +23,20 @@ def create_app(
     secret_store: SecretStore | None = None,
     gateway_factory: Callable[[str | None], ModelGateway] | None = None,
     db_session: Session | None = None,
+    session_factory: Callable[[], Session] | None = None,
     artifact_root: str | Path | None = None,
 ) -> FastAPI:
     settings = get_settings()
     app = FastAPI(title=settings.app_name)
-    session = db_session or SessionLocal()
-    Base.metadata.create_all(bind=session.get_bind())
+    factory = session_factory or SessionLocal
+    schema_session = db_session or factory()
+    Base.metadata.create_all(bind=schema_session.get_bind())
+    if db_session is None:
+        schema_session.close()
     app.state.settings = settings
-    app.state.db_session = session
+    app.state.session_factory = factory
+    if db_session is not None:
+        app.state.test_db_session = db_session
     app.state.artifact_store = ArtifactStore(artifact_root or settings.artifact_root)
     app.state.gateway_factory = gateway_factory or (lambda api_key: ModelGateway(api_key=api_key))
     app.state.job_runner = SingleLaneJobRunner()

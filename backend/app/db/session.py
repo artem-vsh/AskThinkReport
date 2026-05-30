@@ -1,5 +1,6 @@
 from collections.abc import Generator
 
+from fastapi import Request
 from sqlalchemy import event
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
@@ -31,3 +32,17 @@ SessionLocal = create_session_factory()
 def get_db() -> Generator[Session, None, None]:
     with SessionLocal() as session:
         yield session
+
+
+def get_request_db(request: Request) -> Generator[Session, None, None]:
+    test_session = getattr(request.app.state, "test_db_session", None)
+    if test_session is not None:
+        yield test_session
+        return
+
+    session_factory = getattr(request.app.state, "session_factory", SessionLocal)
+    session = session_factory()
+    try:
+        yield session
+    finally:
+        session.close()

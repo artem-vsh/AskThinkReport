@@ -31,49 +31,74 @@ class ReportingService:
         chat = self.repo.get_chat(chat_id)
         if chat is None:
             raise ValueError("Chat not found")
-        run = self.repo.create_report_run(workspace_id=chat.workspace_id, chat_id=chat.id, status="scope_running")
+        run = self.repo.create_report_run(
+            workspace_id=chat.workspace_id,
+            chat_id=chat.id,
+            question=question,
+            status="scope_running",
+        )
 
-        scope_prompt = self.prompt_registry.get("scope_finder", "v1")
-        scope_result = self.gateway.generate(
-            ModelRequest(
-                model=self.settings.openai_model,
-                instructions=scope_prompt.template,
-                input=json.dumps({"chat_id": chat.id, "question": question}),
-                model_settings=scope_prompt.model_settings,
+        try:
+            scope_prompt = self.prompt_registry.get("scope_finder", "v1")
+            scope_result = self.gateway.generate(
+                ModelRequest(
+                    model=self.settings.openai_model,
+                    instructions=scope_prompt.template,
+                    input=json.dumps({"chat_id": chat.id, "question": question}),
+                    model_settings=scope_prompt.model_settings,
+                )
             )
-        )
-        scope_payload = json.loads(scope_result.output_text)
-        self.repo.update_report_run(run, status="scope_ready", scope_json=json.dumps(scope_payload))
+            scope_payload = json.loads(scope_result.output_text)
+            self.repo.update_report_run(run, status="scope_ready", scope_json=json.dumps(scope_payload))
 
-        preview_prompt = self.prompt_registry.get("report_preview", "v1")
-        preview_result = self.gateway.generate(
-            ModelRequest(
-                model=self.settings.openai_model,
-                instructions=preview_prompt.template,
-                input=json.dumps({"chat_id": chat.id, "question": question, "scope": scope_payload}),
-                model_settings=preview_prompt.model_settings,
+            preview_prompt = self.prompt_registry.get("report_preview", "v1")
+            preview_result = self.gateway.generate(
+                ModelRequest(
+                    model=self.settings.openai_model,
+                    instructions=preview_prompt.template,
+                    input=json.dumps({"chat_id": chat.id, "question": question, "scope": scope_payload}),
+                    model_settings=preview_prompt.model_settings,
+                )
             )
-        )
-        preview_payload = json.loads(preview_result.output_text)
-        markdown = preview_payload["markdown"]
-        paths = self.artifact_store.run_paths(run.id)
-        paths.scope.write_text(json.dumps(scope_payload, indent=2), encoding="utf-8")
-        paths.exchange.write_text(json.dumps(preview_payload.get("exchange", preview_payload), indent=2), encoding="utf-8")
-        paths.status.write_text("preview_ready\n", encoding="utf-8")
-        paths.preview.write_text(markdown, encoding="utf-8")
-        (paths.versions_dir / "preview_v1.md").write_text(markdown, encoding="utf-8")
-        self.repo.create_report_version(run_id=run.id, version=1, status="preview", content_markdown=markdown)
-        updated = self.repo.update_report_run(run, status="preview_ready", scope_json=json.dumps(scope_payload))
-        self.repo.create_run_lifecycle_events(
-            run_id=run.id,
-            stage_statuses={
-                "scope": "ready",
-                "preview": "ready",
-                "analysis": "pending",
-                "finalization": "pending",
-                "reflection": "pending",
-            },
-        )
+            preview_payload = json.loads(preview_result.output_text)
+            markdown = preview_payload["markdown"]
+            paths = self.artifact_store.run_paths(run.id)
+            version_path = paths.versions_dir / "preview_v1.md"
+            paths.scope.write_text(json.dumps(scope_payload, indent=2), encoding="utf-8")
+            paths.exchange.write_text(json.dumps(preview_payload.get("exchange", preview_payload), indent=2), encoding="utf-8")
+            paths.status.write_text("preview_ready\n", encoding="utf-8")
+            paths.preview.write_text(markdown, encoding="utf-8")
+            version_path.write_text(markdown, encoding="utf-8")
+            self.repo.create_report_version(
+                run_id=run.id,
+                version=1,
+                kind="preview",
+                path=version_path.relative_to(self.artifact_store.root).as_posix(),
+                source_refs_json=json.dumps(preview_payload.get("source_refs", [])),
+                status="preview",
+                content_markdown=markdown,
+            )
+            updated = self.repo.update_report_run(run, status="preview_ready", scope_json=json.dumps(scope_payload))
+            self.repo.create_run_lifecycle_events(
+                run_id=run.id,
+                stage_statuses={
+                    "scope": "ready",
+                    "preview": "ready",
+                    "analysis": "pending",
+                    "finalization": "pending",
+                    "reflection": "pending",
+                },
+            )
+        except Exception as error:
+            self.repo.session.rollback()
+            self.repo.update_report_run(run, status="failed")
+            self.repo.create_run_event(
+                run_id=run.id,
+                event_type="error",
+                status="failed",
+                payload_json=json.dumps({"error": str(error)}),
+            )
+            raise RuntimeError(str(error)) from error
         return ReportRunSummary.model_validate(updated, from_attributes=True)
 
     def versions(self, *, run_id: str) -> list[ReportVersionSummary]:

@@ -55,6 +55,8 @@ class IngestQuestion(TimestampMixin, Base):
     id: Mapped[str] = mapped_column(primary_key=True, default=lambda: prefix_uuid("q"))
     file_version_id: Mapped[str] = mapped_column(ForeignKey("file_versions.id"), nullable=False)
     question_text: Mapped[str] = mapped_column(Text, nullable=False)
+    kind: Mapped[str] = mapped_column(Text, nullable=False, default="free_text")
+    options_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(Text, nullable=False, default="open")
     answer_text: Mapped[str | None] = mapped_column(Text, nullable=True)
 
@@ -84,6 +86,7 @@ class ReportRun(TimestampMixin, Base):
     id: Mapped[str] = mapped_column(primary_key=True, default=lambda: prefix_uuid("run"))
     workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), nullable=False)
     chat_id: Mapped[str | None] = mapped_column(ForeignKey("chats.id"), nullable=True)
+    question: Mapped[str] = mapped_column(Text, nullable=False, default="")
     status: Mapped[str] = mapped_column(Text, nullable=False, default="draft")
     scope_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
@@ -94,6 +97,9 @@ class ReportVersion(TimestampMixin, Base):
     id: Mapped[str] = mapped_column(primary_key=True, default=lambda: prefix_uuid("reportver"))
     run_id: Mapped[str] = mapped_column(ForeignKey("report_runs.id"), nullable=False)
     version: Mapped[int] = mapped_column(nullable=False, default=1)
+    kind: Mapped[str] = mapped_column(Text, nullable=False, default="preview")
+    path: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    source_refs_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(Text, nullable=False, default="draft")
     content_markdown: Mapped[str | None] = mapped_column(Text, nullable=True)
 

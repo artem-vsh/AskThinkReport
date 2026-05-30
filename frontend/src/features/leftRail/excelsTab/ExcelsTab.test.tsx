@@ -25,10 +25,13 @@ describe("ExcelsTab", () => {
       mapWorkbookFileToDisplay({
         id: "file-1",
         display_name: "Backend named workbook",
+        active: true,
+        structure: { sheets: [{ name: "A" }, { name: "B" }] },
         latest_version: {
           id: "version-1",
-          status: "parsed",
-          structure: { sheets: [{ name: "A" }, { name: "B" }] }
+          original_filename: "backend.xlsx",
+          original_path: "/tmp/backend.xlsx",
+          checksum: "abc123"
         }
       })
     ).toEqual({

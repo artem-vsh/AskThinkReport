@@ -17,15 +17,17 @@ export type WorkbookStructure = {
 
 export type FileVersionSummary = {
   id: string;
-  status: "uploaded" | "scoped" | "processing" | "parsed" | "failed" | string;
-  structure?: WorkbookStructure | null;
+  original_filename: string;
+  original_path: string;
+  checksum: string;
 };
 
 export type WorkbookFile = {
   id: string;
   display_name: string;
-  latest_version?: FileVersionSummary | null;
+  active: boolean;
   structure?: WorkbookStructure | null;
+  latest_version?: FileVersionSummary | null;
 };
 
 export type WorkbookDisplay = {

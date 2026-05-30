@@ -6,19 +6,25 @@ const backendFiles: WorkbookFile[] = [
   {
     id: "na",
     display_name: "North America messy workbook",
+    active: true,
+    structure: { sheets: new Array(18).fill(null) },
     latest_version: {
       id: "na-v1",
-      status: "parsed",
-      structure: { sheets: new Array(18).fill(null) }
+      original_filename: "north-america.xlsx",
+      original_path: "/tmp/north-america.xlsx",
+      checksum: "checksum-na"
     }
   },
   {
     id: "emea",
     display_name: "EMEA working file",
+    active: true,
+    structure: { sheets: new Array(11).fill(null) },
     latest_version: {
       id: "emea-v1",
-      status: "uploaded",
-      structure: { sheets: new Array(11).fill(null) }
+      original_filename: "emea.xlsx",
+      original_path: "/tmp/emea.xlsx",
+      checksum: "checksum-emea"
     }
   }
 ];
@@ -74,25 +80,13 @@ export function ExcelsTab() {
 }
 
 export function mapWorkbookFileToDisplay(file: WorkbookFile): WorkbookDisplay {
-  const structure = file.latest_version?.structure ?? file.structure;
+  const structure = file.structure;
   const sheetCount = Array.isArray(structure?.sheets) ? structure.sheets.length : 0;
 
   return {
     id: file.id,
     name: file.display_name,
-    status: normalizeWorkbookStatus(file.latest_version?.status),
+    status: file.active ? "uploaded" : "processing",
     sheetCount
   };
-}
-
-function normalizeWorkbookStatus(status: string | undefined): WorkbookDisplay["status"] {
-  if (status === "processing") {
-    return "processing";
-  }
-
-  if (status === "parsed" || status === "uploaded" || status === "scoped") {
-    return "uploaded";
-  }
-
-  return "uploaded";
 }

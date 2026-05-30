@@ -11,10 +11,13 @@ describe("left rail API", () => {
         json: async () => ({
           id: "file-1",
           display_name: "Uploaded workbook",
+          active: true,
+          structure: { sheets: [] },
           latest_version: {
             id: "version-1",
-            status: "uploaded",
-            structure: { sheets: [] }
+            original_filename: "workbook.xlsx",
+            original_path: "/tmp/workbook.xlsx",
+            checksum: "abc123"
           }
         })
       })
@@ -32,6 +35,10 @@ describe("left rail API", () => {
       })
     );
     expect(result.display_name).toBe("Uploaded workbook");
-    expect(result.latest_version?.status).toBe("uploaded");
+    expect(result.active).toBe(true);
+    expect(result.structure?.sheets).toEqual([]);
+    expect(result.latest_version?.original_filename).toBe("workbook.xlsx");
+    expect(result.latest_version?.original_path).toBe("/tmp/workbook.xlsx");
+    expect(result.latest_version?.checksum).toBe("abc123");
   });
 });

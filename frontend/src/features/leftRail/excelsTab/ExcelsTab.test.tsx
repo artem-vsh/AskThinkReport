@@ -25,7 +25,6 @@ describe("ExcelsTab", () => {
       mapWorkbookFileToDisplay({
         id: "file-1",
         display_name: "Backend named workbook",
-        active: true,
         structure: { sheets: [{ name: "A" }, { name: "B" }] },
         latest_version: {
           id: "version-1",
@@ -40,5 +39,21 @@ describe("ExcelsTab", () => {
       status: "uploaded",
       sheetCount: 2
     });
+  });
+
+  it("does not treat missing active as processing", () => {
+    expect(
+      mapWorkbookFileToDisplay({
+        id: "file-2",
+        display_name: "Uploaded without active flag",
+        structure: { sheets: [] },
+        latest_version: {
+          id: "version-2",
+          original_filename: "uploaded.xlsx",
+          original_path: "/tmp/uploaded.xlsx",
+          checksum: "def456"
+        }
+      }).status
+    ).toBe("uploaded");
   });
 });

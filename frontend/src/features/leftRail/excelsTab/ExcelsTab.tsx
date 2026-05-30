@@ -6,7 +6,6 @@ const backendFiles: WorkbookFile[] = [
   {
     id: "na",
     display_name: "North America messy workbook",
-    active: true,
     structure: { sheets: new Array(18).fill(null) },
     latest_version: {
       id: "na-v1",
@@ -18,7 +17,6 @@ const backendFiles: WorkbookFile[] = [
   {
     id: "emea",
     display_name: "EMEA working file",
-    active: true,
     structure: { sheets: new Array(11).fill(null) },
     latest_version: {
       id: "emea-v1",
@@ -86,7 +84,23 @@ export function mapWorkbookFileToDisplay(file: WorkbookFile): WorkbookDisplay {
   return {
     id: file.id,
     name: file.display_name,
-    status: file.active ? "uploaded" : "processing",
+    status: deriveWorkbookStatus(file),
     sheetCount
   };
+}
+
+function deriveWorkbookStatus(file: WorkbookFile): WorkbookDisplay["status"] {
+  if (file.status === "processing") {
+    return "processing";
+  }
+
+  if (file.status === "scoped") {
+    return "scoped";
+  }
+
+  if (file.latest_version?.original_path || file.latest_version?.checksum) {
+    return "uploaded";
+  }
+
+  return "uploaded";
 }

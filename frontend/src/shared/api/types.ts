@@ -25,9 +25,9 @@ export type FileVersionSummary = {
 export type WorkbookFile = {
   id: string;
   display_name: string;
-  active: boolean;
   structure?: WorkbookStructure | null;
   latest_version?: FileVersionSummary | null;
+  status?: string | null;
 };
 
 export type WorkbookDisplay = {

@@ -11,11 +11,12 @@ describe("ExcelsTab", () => {
     const workbook = screen.getByRole("checkbox", { name: /North America messy workbook/i });
     expect(workbook).not.toBeChecked();
     expect(screen.getByText("Scoped to current chat")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Upload workbook" })).toBeInTheDocument();
 
     await user.click(workbook);
 
     expect(workbook).toBeChecked();
     expect(screen.getByText("1 workbook scoped")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Upload workbook" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Upload workbook" }).closest(".excels-upload-row")).toBeInTheDocument();
   });
 });

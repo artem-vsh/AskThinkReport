@@ -1,9 +1,6 @@
-import { getIngestStatus } from "./api";
 import { IngestQuestions } from "./IngestQuestions";
 
 export function IngestScreen() {
-  void getIngestStatus;
-
   return (
     <main className="workflow-screen">
       <header className="workflow-header">

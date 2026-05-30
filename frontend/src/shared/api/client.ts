@@ -7,13 +7,29 @@ export async function apiPost<TResponse, TBody = unknown>(
   body?: TBody,
   init?: RequestInit
 ): Promise<TResponse> {
+  const headers = new Headers(init?.headers);
+  headers.set("Content-Type", "application/json");
+
   return apiRequest<TResponse>(path, {
     ...init,
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...init?.headers
-    },
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+}
+
+export async function apiPut<TResponse, TBody = unknown>(
+  path: string,
+  body?: TBody,
+  init?: RequestInit
+): Promise<TResponse> {
+  const headers = new Headers(init?.headers);
+  headers.set("Content-Type", "application/json");
+
+  return apiRequest<TResponse>(path, {
+    ...init,
+    method: "PUT",
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body)
   });
 }

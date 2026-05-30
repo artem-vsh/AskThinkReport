@@ -7,6 +7,12 @@
   width: 320px;
 }
 
+.left-rail--drag-over {
+  background: #eff6ff;
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
 .left-rail__header {
   border-bottom: 1px solid #dbe3ed;
   padding: 22px 20px 16px;
@@ -81,6 +87,12 @@
   height: 34px;
   justify-content: center;
   width: 34px;
+}
+
+.excels-upload-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
 }
 
 .scope-status {

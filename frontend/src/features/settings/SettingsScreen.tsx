@@ -12,7 +12,7 @@ export function SettingsScreen() {
   async function handleSave() {
     setStatus("saving");
     try {
-      await saveSettings({ modelKey, testModel, keepLocal });
+      await saveSettings({ apiKey: modelKey });
       setStatus("saved");
     } catch {
       setStatus("error");
@@ -22,7 +22,7 @@ export function SettingsScreen() {
   async function handleTestModel() {
     setStatus("testing");
     try {
-      await testModelConnection(modelKey);
+      await testModelConnection();
       setStatus("saved");
     } catch {
       setStatus("error");

@@ -1,10 +1,13 @@
-import { apiPost } from "../../shared/api/client";
-import type { SettingsPayload } from "../../shared/api/types";
+import { apiPost, apiPut } from "../../shared/api/client";
 
-export function saveSettings(settings: SettingsPayload) {
-  return apiPost<{ saved: true }, SettingsPayload>("/api/settings", settings);
+export type SaveSettingsRequest = {
+  apiKey: string;
+};
+
+export function saveSettings({ apiKey }: SaveSettingsRequest) {
+  return apiPut<{ saved: true }, { api_key: string }>("/api/settings/api-key", { api_key: apiKey });
 }
 
-export function testModelConnection(modelKey: string) {
-  return apiPost<{ ok: boolean; message: string }, { modelKey: string }>("/api/settings/test-model", { modelKey });
+export function testModelConnection() {
+  return apiPost<{ ok: boolean; message: string }>("/api/settings/test-model");
 }

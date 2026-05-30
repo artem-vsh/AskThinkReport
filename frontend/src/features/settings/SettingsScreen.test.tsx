@@ -30,11 +30,9 @@ describe("SettingsScreen", () => {
     await user.click(screen.getByRole("button", { name: "Test model connection" }));
     await user.click(screen.getByRole("button", { name: "Save settings" }));
 
-    expect(testModelConnection).toHaveBeenCalledWith("local-key");
+    expect(testModelConnection).toHaveBeenCalledWith();
     expect(saveSettings).toHaveBeenCalledWith({
-      modelKey: "local-key",
-      testModel: "gpt-4.1-mini",
-      keepLocal: true
+      apiKey: "local-key"
     });
   });
 });

@@ -16,10 +16,16 @@ export function Tabs<T extends string>({ tabs, activeTab, onChange }: TabsProps<
   return (
     <div>
       <div className="tabs" role="tablist">
-        {tabs.map((tab) => (
+        {tabs.map((tab) => {
+          const tabId = `${tab.id}-tab`;
+          const panelId = `${tab.id}-panel`;
+
+          return (
           <button
+            aria-controls={panelId}
             aria-selected={activeTab === tab.id}
             className="tab-button"
+            id={tabId}
             key={tab.id}
             onClick={() => onChange(tab.id)}
             role="tab"
@@ -27,10 +33,17 @@ export function Tabs<T extends string>({ tabs, activeTab, onChange }: TabsProps<
           >
             {tab.label}
           </button>
-        ))}
+          );
+        })}
       </div>
       {tabs.map((tab) => (
-        <section hidden={activeTab !== tab.id} key={tab.id} role="tabpanel">
+        <section
+          aria-labelledby={`${tab.id}-tab`}
+          hidden={activeTab !== tab.id}
+          id={`${tab.id}-panel`}
+          key={tab.id}
+          role="tabpanel"
+        >
           {tab.content}
         </section>
       ))}

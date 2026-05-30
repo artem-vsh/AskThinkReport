@@ -1,6 +1,5 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { listWorkbookFiles, uploadWorkbook } from "../api";
 
 const workbooks = [
   { id: "na", name: "North America messy workbook", status: "Scoped to current chat", sheetCount: 18 },
@@ -8,8 +7,6 @@ const workbooks = [
 ];
 
 export function ExcelsTab() {
-  void listWorkbookFiles;
-  void uploadWorkbook;
   const [scopedIds, setScopedIds] = useState<Set<string>>(new Set());
   const scopedCount = scopedIds.size;
 
@@ -29,9 +26,6 @@ export function ExcelsTab() {
     <div>
       <div className="rail-section-heading">
         <h2>Excels</h2>
-        <button aria-label="Upload workbook" className="upload-button" type="button">
-          <Plus size={18} />
-        </button>
       </div>
       <p className="scope-status">{scopedCount === 0 ? "Scoped to current chat" : `${scopedCount} workbook scoped`}</p>
       <div className="rail-list">
@@ -51,6 +45,11 @@ export function ExcelsTab() {
             </span>
           </label>
         ))}
+      </div>
+      <div className="excels-upload-row">
+        <button aria-label="Upload workbook" className="upload-button" type="button">
+          <Plus size={18} />
+        </button>
       </div>
     </div>
   );

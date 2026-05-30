@@ -1,5 +1,4 @@
 import { MessageSquarePlus } from "lucide-react";
-import { createChat, listChats } from "../api";
 import { StatusBadge } from "../../../shared/ui/StatusBadge";
 
 const chats = [
@@ -8,9 +7,6 @@ const chats = [
 ];
 
 export function ChatsTab() {
-  void listChats;
-  void createChat;
-
   return (
     <div>
       <div className="rail-section-heading">

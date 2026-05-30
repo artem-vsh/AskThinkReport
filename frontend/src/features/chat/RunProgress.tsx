@@ -1,10 +1,6 @@
-import { getRunStatus } from "./api";
-
-const steps = ["Workbook ingestion", "Question synthesis", "Report draft"];
+const steps = ["Scope", "Preview", "Analysis", "Finalization", "Reflection"];
 
 export function RunProgress() {
-  void getRunStatus;
-
   return (
     <div className="run-progress" aria-label="Run progress">
       {steps.map((step, index) => (

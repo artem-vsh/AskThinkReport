@@ -106,6 +106,13 @@ button {
   gap: 18px;
 }
 
+.workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
 .workspace-header h1,
 .workflow-header h1 {
   font-size: 28px;
@@ -132,6 +139,12 @@ button {
   gap: 8px;
   min-height: 38px;
   padding: 0 14px;
+}
+
+.secondary-button--quiet {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
 }
 
 .run-progress {

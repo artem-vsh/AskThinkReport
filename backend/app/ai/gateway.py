@@ -34,8 +34,9 @@ class ModelGateway:
 
     def _normalize_model_settings(self, settings: dict[str, Any]) -> dict[str, Any]:
         normalized = dict(settings)
-        if normalized.get("response_format") == "json":
-            normalized["response_format"] = {"type": "json_object"}
+        response_format = normalized.pop("response_format", None)
+        if response_format == "json":
+            normalized["text"] = {"format": {"type": "json_object"}}
         return normalized
 
     def _extract_output_text(self, response: Any) -> str:

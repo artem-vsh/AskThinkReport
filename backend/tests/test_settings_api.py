@@ -14,6 +14,14 @@ class DeterministicGateway:
         return ModelResult(output_text='{"settings_test": true}', raw={"id": "fake"})
 
 
+class FailingSecretStore:
+    def get_openai_api_key(self):
+        raise RuntimeError("keyring read failed")
+
+    def set_openai_api_key(self, api_key):
+        raise RuntimeError("keyring write failed")
+
+
 def test_settings_api_round_trips_api_key() -> None:
     secret_store = InMemorySecretStore()
     client = TestClient(create_app(secret_store=secret_store))
@@ -25,6 +33,7 @@ def test_settings_api_round_trips_api_key() -> None:
     updated = client.put("/api/settings/api-key", json={"api_key": "sk-test"})
     assert updated.status_code == 200
     assert updated.json() == {"openai_api_key_configured": True}
+    assert secret_store.get_openai_api_key() == "sk-test"
 
     summary = client.get("/api/settings")
     assert summary.json() == {"openai_api_key_configured": True}
@@ -49,3 +58,27 @@ def test_settings_api_test_model_uses_injected_gateway() -> None:
     assert seen_api_keys == ["sk-test"]
     assert gateway.requests[0].input == '{"task":"settings_test"}'
     assert gateway.requests[0].model_settings == {"response_format": "json"}
+
+
+def test_settings_api_trims_and_rejects_blank_api_keys() -> None:
+    secret_store = InMemorySecretStore()
+    client = TestClient(create_app(secret_store=secret_store))
+
+    response = client.put("/api/settings/api-key", json={"api_key": "  sk-trimmed  "})
+    assert response.status_code == 200
+    assert secret_store.get_openai_api_key() == "sk-trimmed"
+
+    blank = client.put("/api/settings/api-key", json={"api_key": "   "})
+    assert blank.status_code == 422
+
+
+def test_settings_api_handles_secret_store_failures() -> None:
+    client = TestClient(create_app(secret_store=FailingSecretStore()), raise_server_exceptions=False)
+
+    summary = client.get("/api/settings")
+    assert summary.status_code == 200
+    assert summary.json() == {"openai_api_key_configured": False}
+
+    update = client.put("/api/settings/api-key", json={"api_key": "sk-test"})
+    assert update.status_code == 503
+    assert update.json()["detail"] == "Unable to store OpenAI API key."

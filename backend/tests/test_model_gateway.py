@@ -31,9 +31,10 @@ def test_model_gateway_uses_injected_response_client() -> None:
             "model": "gpt-test",
             "instructions": "Return JSON.",
             "input": "Question",
-            "response_format": {"type": "json_object"},
+            "text": {"format": {"type": "json_object"}},
         }
     ]
+    assert "response_format" not in client.calls[0]
 
 
 def test_openai_response_client_uses_configured_api_key(monkeypatch) -> None:
@@ -63,4 +64,5 @@ def test_openai_response_client_uses_configured_api_key(monkeypatch) -> None:
 
     assert result.output_text == '{"ok": true}'
     assert captured["api_key"] == "sk-configured"
-    assert captured["create_kwargs"]["response_format"] == {"type": "json_object"}
+    assert captured["create_kwargs"]["text"]["format"]["type"] == "json_object"
+    assert "response_format" not in captured["create_kwargs"]

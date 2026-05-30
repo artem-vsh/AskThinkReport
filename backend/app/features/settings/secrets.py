@@ -7,6 +7,10 @@ SERVICE_NAME = "AskThinkReport"
 OPENAI_API_KEY_ACCOUNT = "openai_api_key"
 
 
+class SecretStoreError(RuntimeError):
+    pass
+
+
 class SecretStore(Protocol):
     def get_openai_api_key(self) -> str | None:
         ...
@@ -17,10 +21,16 @@ class SecretStore(Protocol):
 
 class KeyringSecretStore:
     def get_openai_api_key(self) -> str | None:
-        return keyring.get_password(SERVICE_NAME, OPENAI_API_KEY_ACCOUNT)
+        try:
+            return keyring.get_password(SERVICE_NAME, OPENAI_API_KEY_ACCOUNT)
+        except Exception:
+            return None
 
     def set_openai_api_key(self, api_key: str) -> None:
-        keyring.set_password(SERVICE_NAME, OPENAI_API_KEY_ACCOUNT, api_key)
+        try:
+            keyring.set_password(SERVICE_NAME, OPENAI_API_KEY_ACCOUNT, api_key)
+        except Exception as exc:
+            raise SecretStoreError("Unable to store OpenAI API key.") from exc
 
 
 class InMemorySecretStore:

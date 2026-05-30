@@ -13,6 +13,7 @@ dependencies = [
     "python-multipart",
     "openai",
     "keyring",
+    "pyyaml",
 ]
 
 [dependency-groups]

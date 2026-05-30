@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 
 @dataclass(frozen=True)
 class PromptDefinition:
@@ -47,13 +49,9 @@ class PromptRegistry:
         )
 
     def _read_metadata(self, path: Path) -> dict[str, Any]:
-        raw: dict[str, Any] = {}
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if not line.strip() or line.strip().startswith("#"):
-                continue
-            key, value = line.split(":", 1)
-            value = value.strip()
-            raw[key.strip()] = [] if value == "[]" else value
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            raise ValueError("Prompt metadata must be a YAML mapping")
 
         required = {
             "key",

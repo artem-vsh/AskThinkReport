@@ -1,4 +1,5 @@
 from io import BytesIO
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 from openpyxl import Workbook
@@ -8,6 +9,7 @@ from app.ai.schemas import ModelResult
 from app.db.models import File, IngestJob, IngestQuestion, ReportRun, ReportVersion, RunEvent
 from app.features.settings.secrets import InMemorySecretStore
 from app.main import create_app
+from app.storage.artifacts import ArtifactStore
 
 
 class SequencedGateway:
@@ -46,6 +48,25 @@ class TrackingSessionFactory:
                 outer.closes += 1
 
         return Wrapper()
+
+
+class FailingQuestionsPath:
+    def write_text(self, text: str, encoding: str = "utf-8") -> int:
+        raise OSError("questions artifact write failed")
+
+
+class FailingQuestionsArtifactStore(ArtifactStore):
+    def file_version_paths(self, file_id: str, file_version_id: str):
+        paths = super().file_version_paths(file_id, file_version_id)
+        return paths.__class__(
+            original=paths.original,
+            structure=paths.structure,
+            lineage_markdown=paths.lineage_markdown,
+            lineage_json=paths.lineage_json,
+            questions=FailingQuestionsPath(),
+            answers=paths.answers,
+            dependency_issues=paths.dependency_issues,
+        )
 
 
 def make_workbook_bytes() -> bytes:
@@ -192,6 +213,32 @@ def test_ingest_failure_marks_job_failed(tmp_path, db_session) -> None:
     assert job is not None
     assert job.status == "failed"
     assert "model unavailable" in (job.error_text or "")
+
+
+def test_ingest_questions_artifact_failure_leaves_no_questions_visible(tmp_path, db_session) -> None:
+    gateway = SequencedGateway(
+        [
+            '{"questions":[{"question_text":"Which month drives revenue?","kind":"free_text","status":"open"}]}'
+        ]
+    )
+    client = TestClient(
+        create_app(db_session=db_session, artifact_root=tmp_path, gateway_factory=lambda _: gateway)
+    )
+    client.app.state.artifact_store = FailingQuestionsArtifactStore(Path(tmp_path))
+    upload = client.post("/api/files", files={"file": ("messy.xlsx", make_workbook_bytes())}).json()
+    file_version_id = upload["latest_version"]["id"]
+
+    response = client.post(f"/api/ingest/{file_version_id}/start")
+    questions = client.get(f"/api/ingest/{file_version_id}/questions")
+
+    assert response.status_code == 500
+    job = db_session.scalar(select(IngestJob))
+    assert job is not None
+    assert job.status == "failed"
+    assert "questions artifact write failed" in (job.error_text or "")
+    assert questions.status_code == 200
+    assert questions.json() == []
+    assert db_session.scalars(select(IngestQuestion)).all() == []
 
 
 def test_reporting_run_creates_preview_artifacts_versions_and_pending_events(tmp_path, db_session) -> None:

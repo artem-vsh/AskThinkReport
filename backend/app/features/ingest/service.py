@@ -58,9 +58,9 @@ class IngestService:
             payload = json.loads(result.output_text)
             questions = [normalize_question(question) for question in payload.get("questions", [])]
             payload["questions"] = questions
-            self.repo.create_ingest_questions(file_version_id=file_version_id, questions=questions)
             paths = self.artifact_store.file_version_paths(file_version.file_id, file_version.id)
             paths.questions.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            self.repo.create_ingest_questions(file_version_id=file_version_id, questions=questions)
             updated = self.repo.update_ingest_job(
                 job,
                 status="completed",

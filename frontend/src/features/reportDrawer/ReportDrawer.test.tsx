@@ -12,8 +12,24 @@ vi.mock("./api", () => ({
 describe("ReportDrawer", () => {
   beforeEach(() => {
     vi.mocked(listReportVersions).mockResolvedValue([
-      { id: "v1", label: "Draft v1", createdAt: "2026-05-29" },
-      { id: "v2", label: "Draft v2", createdAt: "2026-05-30" }
+      {
+        id: "v1",
+        run_id: "run-1",
+        version: 1,
+        kind: "draft",
+        path: "/reports/run-1/v1.md",
+        source_refs_json: [],
+        status: "ready"
+      },
+      {
+        id: "v2",
+        run_id: "run-1",
+        version: 2,
+        kind: "final",
+        path: "/reports/run-1/v2.md",
+        source_refs_json: [],
+        status: "ready"
+      }
     ]);
     vi.mocked(getReportMarkdown).mockImplementation(async (versionId) => ({
       markdown:
@@ -45,6 +61,8 @@ describe("ReportDrawer", () => {
 
     expect(await screen.findByRole("heading", { name: "Margin bridge report" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Workbook chart preview" })).toHaveAttribute("src", expect.stringContaining("images.unsplash.com"));
+    expect(screen.getByRole("option", { name: "draft v1 (ready)" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "final v2 (ready)" })).toBeInTheDocument();
     expect(listReportVersions).toHaveBeenCalledWith("run-1");
     expect(getReportMarkdown).toHaveBeenCalledWith("v1");
 

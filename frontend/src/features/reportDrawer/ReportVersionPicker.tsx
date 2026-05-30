@@ -13,10 +13,16 @@ export function ReportVersionPicker({ versions, value, onChange }: ReportVersion
       <select aria-label="Report version" onChange={(event) => onChange(event.target.value)} value={value}>
         {versions.map((version) => (
           <option key={version.id} value={version.id}>
-            {version.label}
+            {formatReportVersionLabel(version)}
           </option>
         ))}
       </select>
     </label>
   );
+}
+
+export function formatReportVersionLabel(version: ReportVersion) {
+  const kind = version.kind.trim() || "report";
+  const status = version.status.trim() || "unknown";
+  return `${kind} v${version.version} (${status})`;
 }

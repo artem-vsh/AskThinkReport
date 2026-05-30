@@ -44,6 +44,7 @@ class FileVersion(TimestampMixin, Base):
     id: Mapped[str] = mapped_column(primary_key=True, default=lambda: prefix_uuid("filever"))
     file_id: Mapped[str] = mapped_column(ForeignKey("files.id"), nullable=False)
     original_filename: Mapped[str] = mapped_column(Text, nullable=False)
+    original_path: Mapped[str] = mapped_column(Text, nullable=False, default="")
     checksum: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(Text, nullable=False, default="uploaded")
 
@@ -145,7 +146,9 @@ class ReportVisual(TimestampMixin, Base):
     run_id: Mapped[str] = mapped_column(ForeignKey("report_runs.id"), nullable=False)
     artifact_id: Mapped[str | None] = mapped_column(ForeignKey("artifacts.id"), nullable=True)
     visual_type: Mapped[str] = mapped_column(Text, nullable=False)
+    version: Mapped[int] = mapped_column(nullable=False, default=1)
     status: Mapped[str] = mapped_column(Text, nullable=False, default="planned")
+    source_refs_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     spec_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 

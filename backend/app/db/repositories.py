@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import File, FileVersion, Workspace
+from app.db.models import File, FileVersion, RunEvent, Workspace
 
 
 class Repository:
@@ -31,14 +31,32 @@ class Repository:
         *,
         file_id: str,
         original_filename: str,
+        original_path: str = "",
         checksum: str | None = None,
     ) -> FileVersion:
         version = FileVersion(
             file_id=file_id,
             original_filename=original_filename,
+            original_path=original_path,
             checksum=checksum,
         )
         self.session.add(version)
         self.session.commit()
         self.session.refresh(version)
         return version
+
+    def create_run_lifecycle_events(
+        self,
+        *,
+        run_id: str,
+        stage_statuses: dict[str, str],
+    ) -> list[RunEvent]:
+        events = [
+            RunEvent(run_id=run_id, event_type=stage, status=status)
+            for stage, status in stage_statuses.items()
+        ]
+        self.session.add_all(events)
+        self.session.commit()
+        for event in events:
+            self.session.refresh(event)
+        return events

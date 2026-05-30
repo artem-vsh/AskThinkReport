@@ -32,6 +32,7 @@ class ArtifactStore:
 
     def file_version_paths(self, file_id: str, file_version_id: str) -> FileVersionPaths:
         base = self.root / "files" / file_id / "versions" / file_version_id
+        base.mkdir(parents=True, exist_ok=True)
         return FileVersionPaths(
             original=base / "original.xlsx",
             structure=base / "structure.json",
@@ -44,6 +45,10 @@ class ArtifactStore:
 
     def run_paths(self, run_id: str) -> RunPaths:
         base = self.root / "runs" / run_id
+        versions_dir = base / "versions"
+        visuals_dir = base / "visuals"
+        versions_dir.mkdir(parents=True, exist_ok=True)
+        visuals_dir.mkdir(parents=True, exist_ok=True)
         return RunPaths(
             scope=base / "scope.json",
             status=base / "status.md",
@@ -52,9 +57,11 @@ class ArtifactStore:
             analysis_results=base / "analysis_results.json",
             final=base / "final.md",
             reflection=base / "reflection.json",
-            versions_dir=base / "versions",
-            visuals_dir=base / "visuals",
+            versions_dir=versions_dir,
+            visuals_dir=visuals_dir,
         )
 
     def visual_dir(self, run_id: str, visual_id: str) -> Path:
-        return self.run_paths(run_id).visuals_dir / visual_id
+        path = self.run_paths(run_id).visuals_dir / visual_id
+        path.mkdir(parents=True, exist_ok=True)
+        return path

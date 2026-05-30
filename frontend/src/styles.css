@@ -324,6 +324,23 @@ button {
   max-width: 100%;
 }
 
+.drawer-empty {
+  color: #64748b;
+  padding: 28px 0;
+}
+
+.drawer-empty h3 {
+  color: #182235;
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+
+.drawer-empty p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 14px;
+}
+
 .workflow-screen {
   padding: 28px;
 }

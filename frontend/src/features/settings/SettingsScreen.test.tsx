@@ -5,8 +5,8 @@ import { SettingsScreen } from "./SettingsScreen";
 import { saveSettings, testModelConnection } from "./api";
 
 vi.mock("./api", () => ({
-  saveSettings: vi.fn().mockResolvedValue({ saved: true }),
-  testModelConnection: vi.fn().mockResolvedValue({ ok: true, message: "Connected" })
+  saveSettings: vi.fn().mockResolvedValue({ openai_api_key_configured: true, default_model: "gpt-4.1-mini" }),
+  testModelConnection: vi.fn().mockResolvedValue({ ok: true, output_text: "Connected" })
 }));
 
 describe("SettingsScreen", () => {

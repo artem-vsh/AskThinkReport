@@ -5,38 +5,23 @@ import { ReportMarkdown } from "./ReportMarkdown";
 import { ReportVersionPicker } from "./ReportVersionPicker";
 import type { ReportVersion } from "../../shared/api/types";
 
-const sampleVersions = [
-  { id: "v2", label: "Draft v2", createdAt: "2026-05-30" },
-  { id: "v1", label: "Draft v1", createdAt: "2026-05-29" }
-];
-
-const sampleMarkdown = `# Margin bridge report
-
-Revenue is directionally consistent after normalizing period labels.
-
-![Workbook chart preview](https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80)
-`;
-
 type ReportDrawerProps = {
   isOpen: boolean;
   onClose: () => void;
   analysisStatus?: "idle" | "analyzing" | "ready";
   reportId?: string;
-  initialMarkdown?: string;
-  initialVersions?: ReportVersion[];
 };
 
 export function ReportDrawer({
   isOpen,
   onClose,
   analysisStatus = "ready",
-  reportId,
-  initialMarkdown = sampleMarkdown,
-  initialVersions = sampleVersions
+  reportId
 }: ReportDrawerProps) {
-  const [versions, setVersions] = useState<ReportVersion[]>(initialVersions);
-  const [versionId, setVersionId] = useState(initialVersions[0]?.id ?? "");
-  const [markdown, setMarkdown] = useState(initialMarkdown);
+  const [versions, setVersions] = useState<ReportVersion[]>([]);
+  const [versionId, setVersionId] = useState("");
+  const [markdown, setMarkdown] = useState("");
+  const dialogRef = useRef<HTMLElement | null>(null);
   const previouslyFocusedElement = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -45,6 +30,7 @@ export function ReportDrawer({
     }
 
     previouslyFocusedElement.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -62,9 +48,9 @@ export function ReportDrawer({
 
   useEffect(() => {
     if (!isOpen || !reportId) {
-      setVersions(initialVersions);
-      setVersionId(initialVersions[0]?.id ?? "");
-      setMarkdown(initialMarkdown);
+      setVersions([]);
+      setVersionId("");
+      setMarkdown("");
       return;
     }
 
@@ -85,7 +71,7 @@ export function ReportDrawer({
     return () => {
       isMounted = false;
     };
-  }, [initialMarkdown, initialVersions, isOpen, reportId]);
+  }, [isOpen, reportId]);
 
   useEffect(() => {
     if (!isOpen || !reportId || versionId.length === 0) {
@@ -93,10 +79,8 @@ export function ReportDrawer({
     }
 
     let isMounted = true;
-    const activeReportId = reportId;
-
     async function loadMarkdown() {
-      const response = await getReportMarkdown(activeReportId, versionId);
+      const response = await getReportMarkdown(versionId);
       if (isMounted) {
         setMarkdown(response.markdown);
       }
@@ -115,7 +99,14 @@ export function ReportDrawer({
 
   return (
     <div className="drawer-backdrop">
-      <aside aria-label="Report preview" aria-modal="true" className="report-drawer" role="dialog">
+      <aside
+        aria-label="Report preview"
+        aria-modal="true"
+        className="report-drawer"
+        ref={dialogRef}
+        role="dialog"
+        tabIndex={-1}
+      >
         <header className="drawer-header">
           <div>
             <h2>Report preview</h2>
@@ -125,13 +116,23 @@ export function ReportDrawer({
             <X size={18} />
           </button>
         </header>
-        <div className="drawer-tools">
-          <ReportVersionPicker onChange={setVersionId} value={versionId} versions={versions} />
-          {analysisStatus === "analyzing" ? <span className="analysis-spinner">Analyzing</span> : null}
-        </div>
-        <div className="markdown-body">
-          <ReportMarkdown markdown={markdown} />
-        </div>
+        {reportId ? (
+          <>
+            <div className="drawer-tools">
+              <ReportVersionPicker onChange={setVersionId} value={versionId} versions={versions} />
+              {analysisStatus === "analyzing" ? <span className="analysis-spinner">Analyzing</span> : null}
+            </div>
+            <div className="markdown-body">
+              <ReportMarkdown markdown={markdown} />
+            </div>
+          </>
+        ) : (
+          <div className="drawer-empty">
+            <h3>No report selected</h3>
+            <p>Run analysis from a chat to preview a generated report here.</p>
+            {analysisStatus === "analyzing" ? <span className="analysis-spinner">Analyzing</span> : null}
+          </div>
+        )}
       </aside>
     </div>
   );

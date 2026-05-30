@@ -15,7 +15,7 @@ describe("ReportDrawer", () => {
       { id: "v1", label: "Draft v1", createdAt: "2026-05-29" },
       { id: "v2", label: "Draft v2", createdAt: "2026-05-30" }
     ]);
-    vi.mocked(getReportMarkdown).mockImplementation(async (_reportId, versionId) => ({
+    vi.mocked(getReportMarkdown).mockImplementation(async (versionId) => ({
       markdown:
         versionId === "v2"
           ? "# Updated report\n\nSecond version"
@@ -23,13 +23,13 @@ describe("ReportDrawer", () => {
     }));
   });
 
-  it("renders markdown, image URLs, and a version picker in a drawer", () => {
+  it("shows an empty state without sample report content when no report id is selected", () => {
     render(<ReportDrawer isOpen onClose={() => undefined} />);
 
     expect(screen.getByRole("dialog", { name: "Report preview" })).toHaveAttribute("aria-modal", "true");
-    expect(screen.getByRole("combobox", { name: "Report version" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Margin bridge report" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Workbook chart preview" })).toHaveAttribute("src", expect.stringContaining("images.unsplash.com"));
+    expect(screen.getByText("No report selected")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Margin bridge report" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Report version" })).not.toBeInTheDocument();
   });
 
   it("shows analysis status while a report is still running", () => {
@@ -44,13 +44,20 @@ describe("ReportDrawer", () => {
     render(<ReportDrawer isOpen onClose={() => undefined} reportId="run-1" />);
 
     expect(await screen.findByRole("heading", { name: "Margin bridge report" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Workbook chart preview" })).toHaveAttribute("src", expect.stringContaining("images.unsplash.com"));
     expect(listReportVersions).toHaveBeenCalledWith("run-1");
-    expect(getReportMarkdown).toHaveBeenCalledWith("run-1", "v1");
+    expect(getReportMarkdown).toHaveBeenCalledWith("v1");
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Report version" }), "v2");
 
     expect(await screen.findByRole("heading", { name: "Updated report" })).toBeInTheDocument();
-    expect(getReportMarkdown).toHaveBeenCalledWith("run-1", "v2");
+    expect(getReportMarkdown).toHaveBeenCalledWith("v2");
+  });
+
+  it("focuses the dialog when opened", () => {
+    render(<ReportDrawer isOpen onClose={() => undefined} />);
+
+    expect(screen.getByRole("dialog", { name: "Report preview" })).toHaveFocus();
   });
 
   it("closes with the close button and Escape", async () => {

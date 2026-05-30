@@ -18,6 +18,14 @@ export async function apiPost<TResponse, TBody = unknown>(
   });
 }
 
+export async function apiPostForm<TResponse>(path: string, body: FormData, init?: RequestInit): Promise<TResponse> {
+  return apiRequest<TResponse>(path, {
+    ...init,
+    method: "POST",
+    body
+  });
+}
+
 export async function apiPut<TResponse, TBody = unknown>(
   path: string,
   body?: TBody,

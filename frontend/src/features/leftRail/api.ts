@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from "../../shared/api/client";
+import { apiGet, apiPost, apiPostForm } from "../../shared/api/client";
 import type { ChatSummary, WorkbookFile } from "../../shared/api/types";
 
 export function listChats() {
@@ -13,6 +13,9 @@ export function listWorkbookFiles() {
   return apiGet<WorkbookFile[]>("/api/files");
 }
 
-export function uploadWorkbook(fileName: string) {
-  return apiPost<WorkbookFile, { fileName: string }>("/api/files/upload", { fileName });
+export function uploadWorkbook(file: File) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  return apiPostForm<WorkbookFile>("/api/files", formData);
 }
